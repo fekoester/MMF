@@ -1,10 +1,44 @@
 # MMF: master memory function for delay-based reservoir computers
 
+**The linear memory capacity of a delay-based (photonic, electronic) reservoir computer in closed form, from two linearisation parameters, without simulating a time series.**
+
+[![CI](https://github.com/fekoester/MMF/actions/workflows/ci.yml/badge.svg)](https://github.com/fekoester/MMF/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![C++17](https://img.shields.io/badge/C%2B%2B-17-00599C.svg)](CMakeLists.txt)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-blue.svg)](pyproject.toml)
+[![arXiv](https://img.shields.io/badge/arXiv-2108.12643-b31b1b.svg)](https://arxiv.org/abs/2108.12643)
+
+<p align="center">
+  <img src="docs/delay_scan.png" width="640" alt="Total memory capacity against the delay">
+  <br>
+  <em>Total MC against the delay for N = 50 (<code>examples/delay_scan.py</code>). The dots are direct simulations of the linear map; their
+  small excess comes from finite-sample bias, about N/T per recall step. Capacity drops when τ approaches a multiple of the clock
+  cycle Nθ. The dashed curve is v0.1, which modelled a delay one node interval too long (see <a href="#changes-in-02">Changes in 0.2</a>).</em>
+</p>
+
 The **master memory function** gives the linear memory capacity of a delay-based reservoir computer with single-variable dynamics and small inputs, from two numbers: the local linearisation $a$ and the delayed-feedback linearisation $b$ (plus the timing $\theta$, $N$, $\tau$). No time series needs to be simulated.
 
 > F. Köster, S. Yanchuk, K. Lüdge, *Master memory function for delay-based reservoir computers with single-variable dynamics*, IEEE Trans. Neural Netw. Learn. Syst. **35**, 7712 (2024), [arXiv:2108.12643](https://arxiv.org/abs/2108.12643)
 
+**Why:** in a delay-based reservoir (one nonlinear node plus a delay loop, as in many photonic and electronic
+implementations), memory depends sensitively on the delay, the node spacing and the feedback strength. A closed form
+turns hour-long parameter scans into milliseconds and shows *why* certain delays are bad.
+
 The repo contains the C++ program (`MMF`) and an equivalent Python package (`mmf`). The Python package also has a reference simulator of the linear map and a parameter scan.
+
+## Quick start
+
+```bash
+pip install git+https://github.com/fekoester/MMF.git
+```
+
+```python
+from mmf import master_memory_function
+C = master_memory_function(a=-0.5, b=0.4, theta=0.5, N=100, tau_in_theta=141)   # capacity per recall step
+print(C.sum())                                                                   # total linear memory capacity
+```
+
+Or with the C++ program: `make && ./MMF -a -0.5 -b 0.4 -N 100 -tauInTheta 141 -theta 0.5`, see [C++ program](#c-program).
 
 ## The model
 
@@ -27,10 +61,6 @@ C_l = \tilde S_l^\top\big(\tilde S\tilde S^\top + \lambda I\big)^{+}\tilde S_l, 
 $$
 
 with $\lambda = 10^{-6}\max(\tilde S\tilde S^\top)$ by default. The sum over $(i,k)$ stops once every term of a diagonal $i+k$ is below `-relativeThreshold` (default $10^{-6}$).
-
-![MC vs delay](docs/delay_scan.png)
-
-*Total MC against the delay for $N = 50$ (`examples/delay_scan.py`). The dots are direct simulations of the linear map; their small excess comes from finite-sample bias, about $N/T$ per recall step. Capacity drops when $\tau$ approaches a multiple of the clock cycle $N\theta$. The dashed curve is v0.1, which modelled a delay one node interval too long (see below).*
 
 ## C++ program
 
@@ -116,3 +146,30 @@ CI also builds and runs the Docker image.
   - `-maskFile`, `-maxIterations`, `-h`, input validation, CMake
   - the Python package with a reference simulator and parameter scans
   - tests, CI and an example
+
+## Citation
+
+If you use this code, please cite:
+
+```bibtex
+@article{koester2024master,
+  title   = {Master memory function for delay-based reservoir computers with single-variable dynamics},
+  author  = {K{\"o}ster, Felix and Yanchuk, Serhiy and L{\"u}dge, Kathy},
+  journal = {IEEE Transactions on Neural Networks and Learning Systems},
+  volume  = {35},
+  pages   = {7712},
+  year    = {2024},
+  note    = {arXiv:2108.12643}
+}
+```
+
+## Related projects
+
+- [MC_calc](https://github.com/fekoester/MC_calc): linear *and* nonlinear memory capacity (information processing capacity) of any reservoir from its recorded states.
+- [Oscillator-Network-Simulation](https://github.com/fekoester/Oscillator-Network-Simulation): coupled SNIPER oscillators with delayed feedback (RK4 with Hermite-interpolated delays).
+- [AERes](https://github.com/fekoester/AERes): PyTorch library for attention-enhanced reservoir computing (arXiv:2312.16503).
+- [FHN_MNIST](https://github.com/fekoester/FHN_MNIST): FitzHugh–Nagumo neuron networks that learn MNIST with backprop or three-factor plasticity.
+
+## Licence
+
+MIT, see [LICENSE](LICENSE).

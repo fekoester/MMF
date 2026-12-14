@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this code, please cite the paper below."
+title: "MMF: master memory function for delay-based reservoir computers"
+type: software
+version: 0.2.0
+license: MIT
+repository-code: "https://github.com/fekoester/MMF"
+authors:
+  - family-names: "Köster"
+    given-names: "Felix"
+keywords:
+  - reservoir computing
+  - delay-based reservoir
+  - memory capacity
+  - delay differential equations
+preferred-citation:
+  type: article
+  title: "Master memory function for delay-based reservoir computers with single-variable dynamics"
+  authors:
+    - family-names: "Köster"
+      given-names: "Felix"
+    - family-names: "Yanchuk"
+      given-names: "Serhiy"
+    - family-names: "Lüdge"
+      given-names: "Kathy"
+  journal: "IEEE Transactions on Neural Networks and Learning Systems"
+  volume: 35
+  start: 7712
+  year: 2024
+  url: "https://arxiv.org/abs/2108.12643"
